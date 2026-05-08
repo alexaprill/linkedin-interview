@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>deepsight — LinkedIn Interview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F5F5F5;
+      --surface-2: #EFEFEF;
+      --border: #E4E4E4;
+      --accent: #1633D8;
+      --accent-hover: #1228C0;
+      --text: #0A0A0A;
+      --text-muted: #999;
+      --user-bg: #1633D8;
+      --bot-bg: #F2F2F2;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      flex-shrink: 0;
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #0A0A0A;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .header-tag {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── CHAT AREA ── */
+    #chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    #chat-area::-webkit-scrollbar { width: 4px; }
+    #chat-area::-webkit-scrollbar-track { background: transparent; }
+    #chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .message-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: min(680px, 78%);
+    }
+
+    .message-wrap.user { align-self: flex-end; align-items: flex-end; }
+    .message-wrap.bot  { align-self: flex-start; align-items: flex-start; }
+
+    .message {
+      padding: 13px 17px;
+      border-radius: 18px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+
+    .bot .message {
+      background: var(--bot-bg);
+      color: #1A1A1A;
+      border-bottom-left-radius: 5px;
+    }
+
+    .user .message {
+      background: var(--user-bg);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+
+    /* Profile / transcript output: highlighted block */
+    .profile-output {
+      background: #EEF1FF;
+      border: 1px solid #C7D0F8;
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-size: 13.5px;
+      color: #1A1A1A;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 4px;
+      max-width: 100%;
+    }
+
+    .copy-btn {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .copy-btn:hover { background: var(--accent-hover); }
+    .copy-btn:active { transform: scale(0.97); }
+    .copy-btn.copied { background: #16A34A; }
+
+    /* Typing indicator */
+    .typing-wrap {
+      align-self: flex-start;
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      padding: 14px 17px;
+      background: var(--bot-bg);
+      border-radius: 18px;
+      border-bottom-left-radius: 5px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: #444;
+      border-radius: 50%;
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 60%, 100% { background: #444; transform: scale(1); }
+      30% { background: var(--accent); transform: scale(1.2); }
+    }
+
+    /* ── INPUT AREA ── */
+    #input-area {
+      flex-shrink: 0;
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    #user-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px;
+      line-height: 1.5;
+      resize: none;
+      max-height: 130px;
+      min-height: 48px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #user-input::placeholder { color: var(--text-muted); }
+    #user-input:focus { border-color: var(--accent); }
+
+    #send-btn {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      background: var(--accent);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, opacity 0.15s, transform 0.1s;
+    }
+    #send-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    #send-btn:active:not(:disabled) { transform: scale(0.95); }
+    #send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+      header { padding: 14px 18px; }
+      #chat-area { padding: 18px 14px; }
+      #input-area { padding: 12px 14px 16px; }
+      .message-wrap { max-width: 88%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    deepsight
+  </div>
+  <span class="header-tag">LinkedIn Interview</span>
+</header>
+
+<div id="chat-area"></div>
+
+<div id="input-area">
+  <textarea id="user-input" placeholder="Напишите ответ…" rows="1"></textarea>
+  <button id="send-btn" title="Отправить">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <path d="M22 2L11 13" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</div>
+
+<script>
+  const chatArea   = document.getElementById('chat-area');
+  const userInput  = document.getElementById('user-input');
+  const sendBtn    = document.getElementById('send-btn');
+
+  let messages = [];
+  let busy = false;
+  let savedToSheets = false;
+
+  const PROFILE_MARKER    = 'ПРОФИЛЬ КЛИЕНТА для LinkedIn';
+  const TRANSCRIPT_MARKER = 'ВСЁ, ЧТО РАССКАЗАЛ КЛИЕНТ';
+
+  function scrollBottom() {
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function addBotMessage(text) {
+    const isOutput = text.includes(PROFILE_MARKER) || text.includes(TRANSCRIPT_MARKER);
+    const wrap = document.createElement('div');
+    wrap.className = 'message-wrap bot';
+
+    if (isOutput) {
+      const block = document.createElement('div');
+      block.className = 'profile-output';
+      block.textContent = text;
+      wrap.appendChild(block);
+
+      const btn = document.createElement('button');
+      btn.className = 'copy-btn';
+      btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Копировать`;
+      btn.onclick = () => {
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = '✓ Скопировано!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Копировать`;
+            btn.classList.remove('copied');
+          }, 2500);
+        });
+      };
+      wrap.appendChild(btn);
+    } else {
+      const msg = document.createElement('div');
+      msg.className = 'message';
+      msg.textContent = text;
+      wrap.appendChild(msg);
+    }
+
+    chatArea.appendChild(wrap);
+    scrollBottom();
+  }
+
+  function addUserMessage(text) {
+    const wrap = document.createElement('div');
+    wrap.className = 'message-wrap user';
+    const msg = document.createElement('div');
+    msg.className = 'message';
+    msg.textContent = text;
+    wrap.appendChild(msg);
+    chatArea.appendChild(wrap);
+    scrollBottom();
+  }
+
+  function showTyping() {
+    const wrap = document.createElement('div');
+    wrap.className = 'typing-wrap';
+    wrap.id = 'typing';
+    wrap.innerHTML = '<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+    chatArea.appendChild(wrap);
+    scrollBottom();
+  }
+
+  function hideTyping() {
+    document.getElementById('typing')?.remove();
+  }
+
+  function extractName(text) {
+    const m = text.match(/Имя:\s*(.+)/);
+    return m ? m[1].trim() : 'Клиент';
+  }
+
+  async function saveToSheets(name, profile) {
+    if (savedToSheets) return;
+    savedToSheets = true;
+
+    const transcript = messages
+      .map(m => `${m.role === 'user' ? 'Клиент' : 'Интервьюер'}: ${m.content}`)
+      .join('\n\n');
+
+    try {
+      await fetch('/api/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, profile, transcript }),
+      });
+    } catch (e) {
+      console.warn('Sheets save failed:', e);
+    }
+  }
+
+  function checkCompletion(text) {
+    if (text.includes(PROFILE_MARKER) || text.includes(TRANSCRIPT_MARKER)) {
+      const name = extractName(text);
+      saveToSheets(name, text);
+    }
+  }
+
+  async function callChat(userText) {
+    if (busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+
+    showTyping();
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      hideTyping();
+
+      if (data.reply) {
+        messages.push({ role: 'assistant', content: data.reply });
+        addBotMessage(data.reply);
+        checkCompletion(data.reply);
+      }
+    } catch (e) {
+      hideTyping();
+      addBotMessage('Произошла ошибка соединения. Обновите страницу и попробуйте снова.');
+      console.error(e);
+    } finally {
+      busy = false;
+      sendBtn.disabled = false;
+      userInput.focus();
+    }
+  }
+
+  async function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text || busy) return;
+
+    messages.push({ role: 'user', content: text });
+    addUserMessage(text);
+    userInput.value = '';
+    userInput.style.height = 'auto';
+
+    await callChat(text);
+  }
+
+  // Auto-resize textarea
+  userInput.addEventListener('input', function () {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 130) + 'px';
+  });
+
+  // Enter = send, Shift+Enter = newline
+  userInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  sendBtn.addEventListener('click', sendMessage);
+
+  // Show hardcoded greeting on load (matches system prompt wording), no API cost
+  const GREETING = 'Здравствуйте! Я бот команды Deepsight — буду задавать вопросы о вашем профессиональном пути, чтобы собрать всё нужное для LinkedIn-профиля и постов. Готовы начать?';
+  messages.push({ role: 'assistant', content: GREETING });
+  addBotMessage(GREETING);
+  userInput.focus();
+</script>
+</body>
+</html>
